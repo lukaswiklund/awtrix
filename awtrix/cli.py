@@ -20,11 +20,15 @@ from .config import (
     CODEX_APP,
     CODEX_INTERVAL,
     CODEX_WEEK_APP,
+    WEATHER_APP,
+    WEATHER_ICONS,
+    WEATHER_INTERVAL,
     log,
 )
 from .dexcom import Dexcom, check_alarm, render_bg
 from .icons import install_icons
 from .transport import push_app
+from .weather import render_weather, weather
 
 
 def selftest() -> None:
@@ -52,6 +56,8 @@ def selftest() -> None:
                                        {"t": " 4d", "c": "808080"}],
                               "textCase": 2, "progress": 58,
                               "progressC": "#00E000", "progressBC": "#202020"})
+    push_app(WEATHER_APP, {"text": "-3°", "color": "60B0FF",
+                           "icon": WEATHER_ICONS["snow"], "textCase": 2, "center": True})
     log.info("done — check the device")
 
 
@@ -61,6 +67,7 @@ def run(once: bool = False) -> None:
     next_bg = 0.0
     next_claude = 0.0
     next_codex = 0.0
+    next_weather = 0.0
 
     # Older versions pushed a sparkline app; drop it so it doesn't linger.
     push_app("bgtrend", None)
@@ -87,6 +94,10 @@ def run(once: bool = False) -> None:
             push_app(CODEX_WEEK_APP, render_codex_week(usage))
             next_codex = now + CODEX_INTERVAL
 
+        if now >= next_weather:
+            push_app(WEATHER_APP, render_weather(weather()))
+            next_weather = now + WEATHER_INTERVAL
+
         if once:
             return
 
@@ -96,7 +107,7 @@ def run(once: bool = False) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(
         prog="awtrix",
-        description="Bridge Dexcom G7 glucose and Claude/Codex plan usage to an AWTRIX 3.",
+        description="Bridge Dexcom G7 glucose, Claude/Codex plan usage and the weather to an AWTRIX 3.",
     )
     ap.add_argument("--once", action="store_true", help="single pass then exit")
     ap.add_argument("--selftest", action="store_true", help="push dummy values")
