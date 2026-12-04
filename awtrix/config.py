@@ -97,6 +97,51 @@ CODEX_WINDOW_COLORS = {
     "week": "#A970FF",
 }
 
+# ----------------------------------------------------------------- weather ----
+
+# Current conditions from Open-Meteo (free, no API key). The location comes
+# from the environment like the other personal values; leave it unset and the
+# weather app is simply removed.
+def _coord(name: str) -> float | None:
+    try:
+        return float(os.environ[name])
+    except (KeyError, ValueError):
+        return None
+
+
+WEATHER_LAT = _coord("WEATHER_LAT")
+WEATHER_LON = _coord("WEATHER_LON")
+WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
+# Open-Meteo's "current" values update every 15 minutes; polling faster only
+# returns the same numbers.
+WEATHER_POLL = 600
+WEATHER_BACKOFF_MAX = 3600
+# Drop the app rather than show an hours-old temperature as current.
+WEATHER_STALE_AFTER = 3 * 3600
+WEATHER_INTERVAL = 60
+WEATHER_APP = "weather"
+
+# Text colour by temperature (degrees C): the first band whose upper limit the
+# temperature is below wins.
+WEATHER_TEMP_COLORS = (
+    (0, "#60B0FF"),                                        # freezing
+    (20, "#FFFFFF"),
+    (28, "#FFD000"),
+    (float("inf"), "#FF6000"),                             # hot
+)
+
+# 8x8 condition icons on the device's /ICONS (uploaded by --install-icons).
+WEATHER_ICONS = {
+    "clear": "wxclear",
+    "night": "wxnight",
+    "partly": "wxpartly",
+    "cloud": "wxcloud",
+    "fog": "wxfog",
+    "rain": "wxrain",
+    "snow": "wxsnow",
+    "thunder": "wxthunder",
+}
+
 # ------------------------------------------------------- icons and colours ----
 
 # 8x8 droplets on the device's /ICONS, one per range. Keys match COLORS.

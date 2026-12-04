@@ -10,6 +10,7 @@ Pushes custom apps to an AWTRIX 3 device (Ulanzi TC001):
 | `claudef` | the same for the 7-day Fable window                   |
 | `codex`   | Codex usage for the short rolling window              |
 | `codexw`  | Codex usage for the weekly window                     |
+| `weather` | current temperature + condition icon (Open-Meteo)     |
 
 > **Not a medical device.** Dexcom Share is an undocumented API, readings lag
 > the sensor by several minutes, and this bridge can silently stall. Do not
@@ -25,7 +26,8 @@ cp .env.example .env      # then fill in AWTRIX_IP, your Dexcom login, and
                           # (for Docker) CLAUDE_DIR and CODEX_DIR
 ```
 
-Upload the droplet icons to the device once (or after a reflash):
+Upload the droplet and weather icons to the device once (or after a reflash,
+or after pulling new icons):
 
 ```bash
 ./venv/bin/python run.py --install-icons
@@ -93,7 +95,8 @@ docker compose run --rm awtrix --selftest
 
 ## Configuration
 
-The device address (`AWTRIX_IP`) and the Dexcom credentials live in `.env`
+The device address (`AWTRIX_IP`), the Dexcom credentials and the weather
+location (`WEATHER_LAT`, `WEATHER_LON`) live in `.env`
 (loaded at startup; real environment variables take precedence). Everything
 else — Share region, glucose thresholds and units, poll intervals, icons,
 colours — is a literal in [awtrix/config.py](awtrix/config.py). Edit that file
@@ -138,6 +141,19 @@ Usage frames whose displayed utilization is `0%` are removed until usage rises
 above zero. Without cached usage, Claude fetch failures remove the apps and
 Codex fetch failures show a `CX?` error frame.
 
+## Weather
+
+The `weather` app shows the current temperature from
+[Open-Meteo](https://open-meteo.com/) (free, no API key) at
+`WEATHER_LAT`/`WEATHER_LON`, rounded to whole degrees Celsius, next to an 8x8
+icon for the condition: clear (sun by day, moon by night), partly cloudy,
+cloudy, fog, rain, snow or thunder. The temperature is light blue below 0°,
+white up to 20°, yellow up to 28° and orange above.
+
+It is polled every ten minutes (Open-Meteo updates current values every 15)
+with the same doubling backoff as the usage apps. The app disappears when no
+location is set, or when the last good reading is over three hours old.
+
 ## Layout
 
 ```text
@@ -147,9 +163,10 @@ awtrix/
   dexcom.py     Share client, bg payload, urgent-low alarm
   claude.py     OAuth token, usage endpoint, claude payload
   codex.py      Codex app-server client, usage cache, codex payload
+  weather.py    Open-Meteo client, weather payload
   icons.py      icon upload
   cli.py        argument parsing and the poll loop
-icons/          8x8 droplet icons, one per glucose range
+icons/          8x8 icons: droplets per glucose range, wx* per weather condition
 run.py          entrypoint
 compose.yml     production deployment (see Dockerfile)
 ```
