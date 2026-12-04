@@ -44,6 +44,26 @@ or after pulling new icons):
 
 `python -m awtrix` works too.
 
+### Turning features off
+
+Each feature can be switched off on its own. List the ones you don't want in
+`DISABLE` in `.env`:
+
+```bash
+DISABLE=usage,weather    # any of: glucose, usage, weather
+```
+
+| feature   | apps                                              |
+| --------- | ------------------------------------------------- |
+| `glucose` | `bg` (and the urgent-low alarm)                   |
+| `usage`   | `claude`, `claudew`, `claudef`, `codex`, `codexw` |
+| `weather` | `weather`                                         |
+
+A disabled feature is never polled and its apps are deleted from the device at
+startup, so no stale frame is left behind. `--disable glucose` does the same
+for a single run and adds to `DISABLE`. Restart the bridge (`docker compose up
+-d` re-reads `.env`) after changing it.
+
 ## Production (Docker)
 
 ```bash

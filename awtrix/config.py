@@ -26,6 +26,20 @@ log = logging.getLogger("awtrix")
 # The device's address on the LAN. Required: transport.py cannot guess it.
 AWTRIX_IP = os.environ.get("AWTRIX_IP")
 
+# ---------------------------------------------------------------- features ----
+
+# Each feature can be switched off with DISABLE in .env, a comma-separated list
+# of these names (e.g. DISABLE=usage,weather). A disabled feature is never
+# polled and its apps are removed from the device at startup.
+FEATURES = ("glucose", "usage", "weather")
+
+
+def feature_list(value: str | None) -> set[str]:
+    return {n.strip().lower() for n in (value or "").split(",") if n.strip()}
+
+
+DISABLED = feature_list(os.environ.get("DISABLE"))
+
 # ------------------------------------------------------------------ dexcom ----
 
 # Kept optional so --selftest runs without credentials; Dexcom._connect()
